@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#00A148">
+<title>Ярмарка — Сбор аренды</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+  --green:#00A148; --greenDark:#007a37; --salad:#DDFFD9;
+  --text:#14181f; --text2:#6b7480; --text3:#9aa3b0;
+  --b1:#e1e5e3; --b2:#eef0f3; --bg:#f6f8f7;
+  --red:#dc2626; --redSoft:#fef2f2;
+  --blue:#3b6ea5; --blueBg:#eaf2fb;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'IBM Plex Sans',-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+button{font-family:inherit}
+[hidden]{display:none !important}
+
+/* ── Вход ── */
+.auth-wrap{max-width:420px;margin:0 auto;padding:8vh 20px 20px}
+.auth-logo{width:64px;height:64px;border-radius:16px;background:var(--green);color:#fff;font-weight:700;font-size:28px;display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
+.auth-title{font-size:22px;font-weight:700;text-align:center;margin:0 0 6px}
+.auth-sub{font-size:14px;color:var(--text2);text-align:center;margin:0 0 22px}
+.admin-list{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.admin-row{display:flex;align-items:center;gap:12px;padding:13px;background:#fff;border:1.5px solid var(--b1);border-radius:13px;cursor:pointer;transition:all .12s;text-align:left;width:100%}
+.admin-row.selected{border-color:var(--green);background:var(--salad)}
+.admin-row .avatar{width:40px;height:40px;border-radius:50%;background:var(--salad);color:var(--greenDark);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+.admin-row.selected .avatar{background:#fff}
+.admin-row .name{font-size:15px;font-weight:600}
+.admin-row .role{font-size:12px;color:var(--text2);margin-top:1px}
+.admin-row .role.senior{color:var(--greenDark);font-weight:600}
+.admin-row .radio{width:20px;height:20px;border-radius:50%;border:2px solid #cdd2da;margin-left:auto;flex:none}
+.admin-row.selected .radio{border-color:var(--green);background:radial-gradient(circle,var(--green) 45%,transparent 50%)}
+.auth-err{color:var(--red);font-size:13px;min-height:16px;text-align:center;margin-top:8px}
+
+/* ── Шапка ── */
+.topbar{height:56px;background:#fff;border-bottom:1px solid var(--b2);display:flex;align-items:center;gap:18px;padding:0 20px;position:sticky;top:0;z-index:20}
+.logo{font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.logo .mark{width:30px;height:30px;border-radius:8px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+.tabs{display:flex;gap:4px}
+.tabs button{border:none;background:none;font-size:14px;font-weight:500;color:var(--text2);padding:8px 14px;border-radius:10px;cursor:pointer}
+.tabs button.active{background:var(--salad);color:var(--greenDark);font-weight:600}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:13px;color:var(--text2)}
+.top-right .who{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--text)}
+.avatar-s{width:30px;height:30px;border-radius:50%;background:var(--salad);color:var(--greenDark);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.btn-logout{border:1px solid var(--b1);background:#fff;border-radius:9px;padding:6px 12px;font-size:12px;font-weight:600;color:var(--red);cursor:pointer}
+
+/* ── Панель дня ── */
+.daybar{background:#fff;border-bottom:1px solid var(--b2);padding:12px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.daybar .sum{font-size:20px;font-weight:700;color:var(--greenDark)}
+.daybar .sum small{font-size:12px;font-weight:600;color:var(--text2);display:block}
+.pbar{flex:1;min-width:160px;max-width:380px;height:8px;background:var(--b2);border-radius:4px;overflow:hidden}
+.pbar>div{height:100%;width:0%;background:var(--green);border-radius:4px;transition:width .3s}
+.pbar-label{font-size:12px;color:var(--text2);white-space:nowrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--b1);background:#fff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:500;color:var(--text2);cursor:pointer}
+.chip.active{border-color:var(--green);background:var(--salad);color:var(--greenDark);font-weight:600}
+.search{margin-left:auto}
+.search input{height:36px;width:230px;border:1.5px solid var(--b1);border-radius:10px;padding:0 12px;font-family:inherit;font-size:13px;outline:none;background:var(--bg)}
+.search input:focus{border-color:var(--green)}
+
+/* ── Каркас ── */
+.layout{display:grid;grid-template-columns:1fr 340px;gap:16px;padding:16px 20px;max-width:1440px;margin:0 auto;align-items:start}
+
+/* ── Список ── */
+.list{display:flex;flex-direction:column;gap:8px}
+.row{background:#fff;border:1px solid var(--b1);border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.row.done{background:linear-gradient(0deg,rgba(0,161,72,.03),rgba(0,161,72,.03)),#fff;border-color:#c9e8d4}
+.row.ne{background:linear-gradient(0deg,rgba(220,38,38,.03),rgba(220,38,38,.03)),#fff}
+.num{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:18px;min-width:56px}
+.num small{display:block;font-family:'IBM Plex Sans',sans-serif;font-size:10px;color:var(--text3);font-weight:500}
+.tenant{flex:1;min-width:0}
+.tenant .name{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tenant .meta{font-size:11px;color:var(--text2);display:flex;gap:8px;align-items:center;margin-top:2px;flex-wrap:wrap}
+.tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.tag.c5{background:var(--salad);color:var(--greenDark)}
+.tag.c2{background:var(--blueBg);color:var(--blue)}
+.tariffs{font-size:11px;color:var(--text2);white-space:nowrap}
+.debt{font-size:10px;font-weight:700;color:var(--red);background:var(--redSoft);padding:2px 8px;border-radius:6px;white-space:nowrap}
+.act{display:flex;align-items:center;gap:8px}
+.btn{border:none;border-radius:10px;font-size:13px;font-weight:600;padding:9px 14px;cursor:pointer;white-space:nowrap}
+.btn-ok{background:var(--green);color:#fff}
+.btn-no{background:#fff;color:var(--red);border:1.5px solid #f1c6c6}
+.btn-ghost{background:var(--b2);color:var(--text2)}
+.state{font-size:13px;font-weight:600;text-align:right;line-height:1.35;white-space:nowrap}
+.state .t{font-size:11px;font-weight:500;color:var(--text3)}
+.state.ok{color:var(--greenDark)}
+.state.bad{color:var(--red)}
+.state .edit{margin-left:6px;cursor:pointer}
+
+/* ── Редактор в строке ── */
+.editor{margin-top:12px;border-top:1px dashed var(--b1);padding-top:12px;display:flex;flex-direction:column;gap:10px;flex-basis:100%}
+.positions{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.pos{display:flex;align-items:center;gap:8px;border:1px solid var(--b1);border-radius:10px;padding:8px 10px;background:var(--bg)}
+.pos .nm{font-size:12px;color:var(--text2);flex:1;white-space:nowrap}
+.pos .sm{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:14px;width:74px;text-align:right;border:none;background:transparent;outline:none;color:var(--text)}
+.pos .sm[readonly]{color:var(--text2)}
+.box{width:24px;height:24px;border-radius:7px;border:1.5px solid #cdd2da;background:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;cursor:pointer;flex:none;user-select:none}
+.box.on{background:var(--green);border-color:var(--green)}
+.ed-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.seg{display:flex;background:var(--b2);border-radius:10px;padding:3px}
+.seg button{border:none;background:transparent;font-size:12px;font-weight:600;color:var(--text2);padding:6px 14px;border-radius:8px;cursor:pointer}
+.seg button.on{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ed-total{margin-left:auto;font-size:14px;color:var(--text2)}
+.ed-total b{font-family:'IBM Plex Mono',monospace;font-size:18px;color:var(--greenDark)}
+.more{text-align:center;padding:14px;font-size:13px;color:var(--text3)}
+.empty{padding:40px;text-align:center;color:var(--text3);font-size:14px}
+
+/* ── Касса ── */
+.kassa{background:#fff;border:1px solid var(--b1);border-radius:16px;overflow:hidden;position:sticky;top:72px}
+.kassa .head{background:var(--salad);padding:14px 18px}
+.kassa .head .l{font-size:12px;font-weight:600;color:var(--greenDark)}
+.kassa .head .v{font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:700;color:var(--greenDark)}
+.kassa .body{padding:14px 18px;display:flex;flex-direction:column;gap:12px}
+.kv{display:flex;justify-content:space-between;font-size:13px;color:var(--text2)}
+.kv b{color:var(--text)}
+.tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.tile{background:var(--bg);border:1px solid var(--b1);border-radius:10px;padding:8px;text-align:center}
+.tile .n{font-family:'IBM Plex Mono',monospace;font-size:17px;font-weight:700}
+.tile .t{font-size:10px;color:var(--text2)}
+.feed-h{font-size:12px;font-weight:600;color:var(--text2)}
+.feed{display:flex;flex-direction:column}
+.feed .it{display:flex;justify-content:space-between;font-size:12px;padding:6px 0;border-bottom:1px solid var(--b2);gap:8px}
+.feed .it:last-child{border:none}
+.feed .it .m{color:var(--text3);font-size:11px;white-space:nowrap}
+.verify{background:var(--bg);border:1px solid var(--b1);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--text2);display:flex;flex-direction:column;gap:8px}
+.verify .row-v{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.verify input{width:120px;height:30px;border:1.5px solid var(--b1);border-radius:8px;padding:0 8px;font-family:'IBM Plex Mono',monospace;font-size:13px;text-align:right;outline:none}
+.verify input:focus{border-color:var(--green)}
+.verify .ok{color:var(--greenDark);font-weight:700}
+.verify .bad{color:var(--red);font-weight:700}
+.btn-close{width:100%;background:var(--green);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:600;padding:14px;cursor:pointer}
+.btn-close:disabled{background:var(--b2);color:var(--text3);cursor:not-allowed}
+
+/* ── Модалка закрытия смены ── */
+.overlay{position:fixed;inset:0;background:rgba(12,14,19,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+.overlay.active{display:flex}
+.modal{background:#fff;border-radius:18px;padding:24px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
+.modal h3{font-size:18px}
+.modal .r{display:flex;justify-content:space-between;font-size:14px;color:var(--text2)}
+.modal .r b{color:var(--text)}
+.modal .r.total{border-top:1px solid var(--b1);padding-top:10px;font-size:15px}
+.modal .r.total b{font-family:'IBM Plex Mono',monospace;color:var(--greenDark);font-size:18px}
+
+/* ── Прочее ── */
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:rgba(20,24,31,.92);color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;z-index:9999;max-width:90%;text-align:center}
+.toast.error{background:var(--red)}
+.toast.success{background:var(--green)}
+.loading{padding:60px 20px;text-align:center;color:var(--text3);font-size:14px}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;padding:12px}
+  .search{margin-left:0;width:100%}
+  .search input{width:100%}
+  .tariffs{display:none}
+  .daybar{gap:10px}
+  .topbar{gap:10px;padding:0 12px}
+  .top-right .date-info{display:none}
+  .tabs button{padding:8px 10px;font-size:13px}
+  .kassa{position:static}
+}
+/* ── План рынка (стили изолированы в Shadow DOM) ── */
+.plan-toolbar{display:flex;align-items:center;gap:14px;padding:10px 20px;background:#fff;border-bottom:1px solid var(--b2);flex-wrap:wrap}
+.plan-zoom{display:flex;align-items:center;gap:6px}
+.plan-zoom .btn{padding:6px 12px}
+.plan-zoom span{font-size:12px;color:var(--text2);min-width:38px;text-align:center}
+.plan-hint{font-size:12px;color:var(--text3)}
+.plan-wrap{position:relative;overflow:auto;width:100%;height:calc(100vh - 178px);height:calc(100dvh - 178px);min-height:320px;background:#fff}
+.plan-holder{position:relative;display:block;width:100%;padding:8px}
+
+/* ── Календарь смены ── */
+.date-nav{display:flex;align-items:center;gap:6px}
+.date-arrow{width:36px;height:36px;border:1.5px solid var(--b1);background:#fff;border-radius:10px;font-size:20px;font-weight:600;color:var(--greenDark);cursor:pointer;line-height:1}
+.date-arrow:disabled{opacity:.35;cursor:default}
+#date-pick{height:36px;border:1.5px solid var(--b1);border-radius:10px;padding:0 10px;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;outline:none;color:var(--text);background:#fff}
+#date-pick:focus{border-color:var(--green)}
+.chip.today-chip.active{border-color:var(--green);background:var(--salad);color:var(--greenDark);font-weight:700}
+.past-banner{margin:12px 20px 0;padding:10px 14px;border:1px solid #fed7aa;background:#fff7ed;color:#b45309;border-radius:12px;font-size:13px;line-height:1.45}
+.pos-line{font-size:11px;color:var(--text3);margin-top:3px}
+.upd-wrap{display:flex;align-items:center;gap:8px}
+.upd-btn{padding:8px 14px}
+.upd-meta{font-size:11px;color:var(--text3);white-space:nowrap}
+
+/* ── Отчёты ── */
+.rep-range{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2)}
+.rep-range input{height:34px;border:1.5px solid var(--b1);border-radius:9px;padding:0 10px;font-family:inherit;font-size:13px;outline:none;background:#fff;color:var(--text)}
+.rep-body{max-width:1200px;margin:0 auto;padding:16px 20px 40px;display:flex;flex-direction:column;gap:16px}
+.rep-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.rep-card{background:#fff;border:1px solid var(--b1);border-radius:14px;padding:14px 16px}
+.rep-card .l{font-size:12px;color:var(--text2);margin-bottom:5px}
+.rep-card .v{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:700}
+.rep-card .s{font-size:11px;color:var(--text3);margin-top:3px}
+.rep-sec{background:#fff;border:1px solid var(--b1);border-radius:14px;overflow:hidden}
+.rep-sec .h{padding:12px 16px;font-size:14px;font-weight:700;border-bottom:1px solid var(--b2)}
+table.rep-t{width:100%;border-collapse:collapse;font-size:13px}
+table.rep-t th{ text-align:left;font-size:11px;color:var(--text2);font-weight:600;padding:8px 16px;border-bottom:1px solid var(--b2);background:var(--bg)}
+table.rep-t td{padding:8px 16px;border-bottom:1px solid var(--sep,#f1f3f6)}
+table.rep-t tr:last-child td{border-bottom:none}
+table.rep-t .r{text-align:right;font-family:'IBM Plex Mono',monospace;font-weight:600}
+table.rep-t tr.total td{font-weight:700;background:var(--salad);color:var(--greenDark)}
+
+/* ── Карточка павильона (как в «Плане») ── */
+.stall-card{max-width:420px;max-height:88vh;overflow-y:auto;gap:10px}
+.stall-card .sc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.stall-card .sc-num{font-family:'IBM Plex Mono',monospace;font-size:26px;font-weight:700}
+.stall-card .sc-bld{font-size:12px;color:var(--text2);margin-top:2px}
+.sc-close{border:none;background:var(--b2);width:30px;height:30px;border-radius:9px;font-size:16px;color:var(--text2);cursor:pointer;flex:none}
+.imp-badge{font-size:11px;font-weight:700;padding:2px 9px;border-radius:6px;display:inline-block}
+.imp-A{background:var(--salad);color:var(--greenDark)}
+.imp-B{background:#eef2ff;color:#3b4ea5}
+.imp-C{background:#fef3c7;color:#92400e}
+.imp-D{background:var(--redSoft);color:var(--red)}
+.sc-sec-h{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-top:6px}
+.sc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sc-cell{background:var(--bg);border:1px solid var(--b1);border-radius:10px;padding:8px 10px}
+.sc-cell .k{font-size:11px;color:var(--text2);margin-bottom:2px}
+.sc-cell .v{font-size:14px;font-weight:600;font-family:'IBM Plex Mono',monospace}
+.sc-wide{grid-column:1 / -1}
+.sc-notes{background:var(--bg);border:1px solid var(--b1);border-radius:10px;padding:9px 12px;font-size:13px;color:var(--text2);line-height:1.45}
+</style>
+</head>
+<body>
+
+<!-- ═══ ВХОД ═══ -->
+<div id="view-auth" hidden>
+  <div class="auth-wrap">
+    <div class="auth-logo">Я</div>
+    <h1 class="auth-title">Сбор аренды</h1>
+    <p class="auth-sub">Вход для администратора</p>
+    <div class="admin-list" id="admin-list"></div>
+    <div style="margin-bottom:12px">
+      <input class="inp-auth" id="auth-pass" type="password" autocomplete="current-password" placeholder="Пароль"
+        style="width:100%;height:52px;padding:0 14px;border-radius:13px;border:1.5px solid var(--b1);font-size:15px;outline:none;font-family:inherit">
+    </div>
+    <button class="btn btn-ok" id="btn-login" style="width:100%;height:52px;font-size:16px" onclick="doLogin()" disabled>Войти</button>
+    <div class="auth-err" id="login-msg"></div>
+  </div>
+</div>
+
+<!-- ═══ ПРИЛОЖЕНИЕ ═══ -->
+<div id="view-app" hidden>
+  <header class="topbar">
+    <div class="logo"><span class="mark">Я</span> Сбор аренды</div>
+    <nav class="tabs">
+      <button class="active" onclick="setTab(this,'smena')">Смена</button>
+      <button onclick="setTab(this,'reports')">Отчёты</button>
+      <button onclick="setTab(this,'plan')">План рынка</button>
+    </nav>
+    <div class="top-right">
+      <span class="date-info" id="hdr-date"></span>
+      <span class="who"><span class="avatar-s" id="hdr-ava">—</span><span id="hdr-who">—</span></span>
+      <button class="btn-logout" onclick="doLogout()">Выйти</button>
+    </div>
+  </header>
+
+  <!-- ЭКРАН «СМЕНА» -->
+  <div id="tab-smena">
+    <div class="past-banner" id="past-banner" hidden>Режим просмотра прошедшего дня — показаны записи на этот день, редактирование закрыто. Нажмите «Сегодня», чтобы вернуться к текущей смене.</div>
+    <div class="daybar">
+      <div class="date-nav">
+        <button class="date-arrow" onclick="changeDate(-1)" title="Предыдущий день">‹</button>
+        <input type="date" id="date-pick" onchange="setDateFromInput(this.value)">
+        <button class="date-arrow" id="btn-next-day" onclick="changeDate(1)" title="Следующий день">›</button>
+        <button class="chip" id="btn-today" onclick="goToday()">Сегодня</button>
+      </div>
+      <div class="sum"><small id="day-sum-lbl">Собрано за день</small><span class="mono" id="st-collected">0 ₽</span></div>
+      <div class="pbar"><div id="st-bar"></div></div>
+      <span class="pbar-label" id="st-progress">—</span>
+      <div class="chips" id="chips">
+        <button class="chip active" data-f="all" onclick="setFilter('all',this)">Все</button>
+        <button class="chip" data-f="ovoshnoy" onclick="setFilter('ovoshnoy',this)">С5 Овощной</button>
+        <button class="chip" data-f="region" onclick="setFilter('region',this)">С2 Бабушкин</button>
+        <button class="chip" data-f="todo" onclick="setFilter('todo',this)">Не обработано</button>
+        <button class="chip" data-f="ne" onclick="setFilter('ne',this)">Не сдано</button>
+        <button class="chip" data-f="debt" onclick="setFilter('debt',this)">С долгом</button>
+      </div>
+      <div class="search"><input id="search" placeholder="Номер или арендатор…" oninput="onSearchInput(this.value)"></div>
+      <div class="upd-wrap">
+        <button class="btn btn-ok upd-btn" id="btn-upd" onclick="manualRefresh()" title="Загрузить свежие отметки (с телефона и сайта)">↻ Обновить</button>
+        <span class="upd-meta" id="upd-meta">Авто каждые 15 сек</span>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div>
+        <div class="list" id="list"><div class="loading">Загружаю места…</div></div>
+        <div class="more" id="list-more" hidden></div>
+      </div>
+
+      <aside class="kassa">
+        <div class="head">
+          <div class="l" id="ks-head-l">В кассе за смену</div>
+          <div class="v" id="ks-total">0 ₽</div>
+        </div>
+        <div class="body">
+          <div class="kv" id="ks-cash-row" hidden><span>Наличными</span><span class="mono"><b id="ks-cash">0 ₽</b></span></div>
+          <div class="kv" id="ks-card-row" hidden><span>Терминал</span><span class="mono"><b id="ks-card">0 ₽</b></span></div>
+          <div class="tiles">
+            <div class="tile"><div class="n" style="color:var(--greenDark)" id="ks-done">0</div><div class="t">Сдано</div></div>
+            <div class="tile"><div class="n" style="color:var(--red)" id="ks-ne">0</div><div class="t">Не сдано</div></div>
+            <div class="tile"><div class="n" id="ks-left">0</div><div class="t">Осталось</div></div>
+          </div>
+          <div>
+            <div class="feed-h">Последние действия</div>
+            <div class="feed" id="feed"><div class="it"><span style="color:var(--text3)">Пока пусто</span></div></div>
+          </div>
+          <div class="verify" id="verify-box">
+            <div class="row-v"><span>Сверка наличных</span><input id="cash-verify" type="number" placeholder="в кассе" oninput="onVerify()"></div>
+            <div class="row-v"><span id="verify-result">Введите сумму из кассы</span></div>
+          </div>
+          <button class="btn-close" id="btn-close" onclick="closeShift()" disabled>Закрыть смену</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ЗАГЛУШКИ -->
+  <!-- ЭКРАН «ОТЧЁТЫ» -->
+  <div id="tab-reports" hidden>
+    <div class="plan-toolbar">
+      <div class="chips" id="rep-presets">
+        <button class="chip active" data-p="month" onclick="repPreset('month', this)">Этот месяц</button>
+        <button class="chip" data-p="today" onclick="repPreset('today', this)">Сегодня</button>
+        <button class="chip" data-p="week" onclick="repPreset('week', this)">7 дней</button>
+        <button class="chip" data-p="30" onclick="repPreset('30', this)">30 дней</button>
+        <button class="chip" data-p="all" onclick="repPreset('all', this)">Всё время</button>
+      </div>
+      <span class="rep-range">
+        <input type="date" id="rep-from"> — <input type="date" id="rep-to">
+      </span>
+      <button class="btn btn-ok" onclick="loadReports()">Показать</button>
+      <button class="btn btn-ghost" onclick="repCSV()">⬇ CSV</button>
+    </div>
+    <div class="rep-body" id="rep-body"><div class="loading">Выберите период и нажмите «Показать»</div></div>
+  </div>
+  <div id="tab-plan" hidden>
+    <div class="plan-toolbar">
+      <div class="chips" id="plan-floors"></div>
+      <div class="plan-zoom">
+        <button class="btn btn-ghost" onclick="planZoom(-0.2)" title="Уменьшить">−</button>
+        <span class="mono" id="plan-zoom-pct">100%</span>
+        <button class="btn btn-ghost" onclick="planZoom(0.2)" title="Увеличить">+</button>
+        <button class="btn btn-ghost" onclick="planZoom(0)" title="Сбросить">⊙</button>
+        <button class="btn btn-ghost" onclick="planRefresh()" title="Перезагрузить карту из облака">↻ Обновить</button>
+      </div>
+      <span class="plan-hint">Клик по месту — ставки и карточка из «Плана»</span>
+    </div>
+    <div class="plan-wrap" id="plan-wrap">
+      <div class="plan-holder" id="plan-holder"><div class="loading">Загружаю план…</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка карточки павильона (из «Плана») -->
+<div class="overlay" id="ov-stall">
+  <div class="modal stall-card" id="stall-card-box"></div>
+</div>
+
+<!-- Модалка закрытия смены -->
+<div class="overlay" id="ov-close">
+  <div class="modal">
+    <h3>Закрытие смены</h3>
+    <div class="r"><span>Сдано мест</span><b id="zc-done">—</b></div>
+    <div class="r"><span>Не сдано</span><b id="zc-ne">—</b></div>
+    <div class="r"><span>Наличными</span><b id="zc-cash">—</b></div>
+    <div class="r"><span>Терминал</span><b id="zc-card">—</b></div>
+    <div class="r total"><span>Итого</span><b id="zc-total">—</b></div>
+    <button class="btn-close" onclick="hideClose()">Готово</button>
+  </div>
+</div>
+
+<script src="vendor/supabase.js"></script>
+<script src="app.js?v=11"></script>
+</body>
+</html>
