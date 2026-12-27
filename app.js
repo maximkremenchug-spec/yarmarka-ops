@@ -331,7 +331,8 @@ function rowHTML(p) {
     right = `<div class="state ok">${fmtRub(c.total_amount)}<br>
       <span class="t">${fmtTime(c.updated_at || c.scanned_at)}${state.paySupport ? (c.pay_method === 'card' ? ' · терминал' : ' · нал') : ''}${!past ? ` · <span class="edit" onclick="expandEditor('${key}')">✎</span>` : ''}</span></div>`;
   } else {
-    right = `<div class="state bad">Не сдано<br><span class="t">${fmtTime(c.updated_at || c.scanned_at)}${!past ? ` · <span class="edit" onclick="expandEditor('${key}')">✎</span>` : ''}</span></div>`;
+    const ph = c.photo_path ? `<button class="btn btn-photo" onclick="viewPhoto('${key}')">📷 Фото</button>` : '';
+    right = `<div class="act"><div class="state bad">Не сдано<br><span class="t">${fmtTime(c.updated_at || c.scanned_at)}${!past ? ` · <span class="edit" onclick="expandEditor('${key}')">✎</span>` : ''}</span></div>${ph}</div>`;
   }
   return `<div class="row ${c ? (c.status === 'sdano' ? 'done' : 'ne') : ''}">
     <div class="num">№ ${key}<small>${p.building_id || ''}</small></div>
@@ -493,6 +494,39 @@ function closeShift() {
   $('ov-close').classList.add('active');
 }
 function hideClose() { $('ov-close').classList.remove('active'); }
+
+// ── Просмотр фото «Не сдано» (выписываем временную ссылку по сессии админа) ──
+const photoUrlCache = new Map(); // path -> { url, exp }
+async function viewPhoto(pavilionId){
+  const key = String(pavilionId);
+  const c = state.checkins.get(key) || state.checkins.get(pavilionId);
+  if(!c || !c.photo_path) return;
+  const p = state.pavilions.find(x => String(x.id) === key) || {};
+  $('pv-title').textContent = `Фото · место № ${key}`;
+  $('pv-sub').textContent = [p.tenant, c.last_admin_fio || c.scan_admin_fio ? 'внёс: ' + (c.last_admin_fio || c.scan_admin_fio) : '', fmtTime(c.updated_at || c.scanned_at)].filter(Boolean).join(' · ');
+  $('pv-body').innerHTML = 'Загрузка фото…';
+  $('ov-photo').classList.add('active');
+
+  let url = null;
+  const cached = photoUrlCache.get(c.photo_path);
+  if(cached && cached.exp > Date.now() + 60000) url = cached.url;
+  else {
+    const { data, error } = await sb.storage.from('checkin-photos').createSignedUrl(c.photo_path, 3600);
+    if(error || !data || !data.signedUrl){
+      $('pv-body').textContent = 'Не удалось открыть фото: ' + (error ? error.message : 'нет ссылки') + '. Проверьте сессию входа.';
+      return;
+    }
+    url = data.signedUrl;
+    photoUrlCache.set(c.photo_path, { url, exp: Date.now() + 30*60*1000 });
+  }
+  $('pv-body').innerHTML = '';
+  const img = document.createElement('img');
+  img.className = 'pv-img';
+  img.src = url;
+  img.alt = 'Фото павильона ' + key;
+  $('pv-body').appendChild(img);
+}
+function hidePhoto(){ $('ov-photo').classList.remove('active'); }
 
 // ═══ ВКЛАДКИ ═══
 function setTab(el, name) {
@@ -804,6 +838,6 @@ function repCSV() {
 }
 
 // ═══ СТАРТ ═══
-Object.assign(window, { state, onSearchInput, changeDate, setDateFromInput, goToday, manualRefresh, selectAdmin, doLogin, doLogout, setTab, setFilter, expandEditor, collapseEditor, togglePos, setPay, savePaid, markNotPaid, onVerify, closeShift, hideClose, recalcEditor, planFloor, planZoom, planRefresh, openStallCard, hideStallCard, planGoToStall, repPreset, loadReports, repCSV });
+Object.assign(window, { state, onSearchInput, changeDate, setDateFromInput, goToday, manualRefresh, selectAdmin, doLogin, doLogout, setTab, setFilter, expandEditor, collapseEditor, togglePos, setPay, savePaid, markNotPaid, onVerify, closeShift, hideClose, viewPhoto, hidePhoto, recalcEditor, planFloor, planZoom, planRefresh, openStallCard, hideStallCard, planGoToStall, repPreset, loadReports, repCSV });
 showAuth();          // экран входа сразу, сеть не блокирует первый экран
 checkSession();      // если есть активная сессия — войдём сами
